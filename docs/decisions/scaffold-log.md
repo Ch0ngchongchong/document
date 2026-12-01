@@ -98,3 +98,39 @@
 | 설치 권한 | 걸림 (김가은 Mac) — `npm install` 기본 캐시 경로(`~/.npm/_cacache`)에 권한 오류(EACCES)가 났다 | `npm install --cache <다른 쓰기 가능한 경로>`로 캐시 위치를 바꿔서 우회함. 근본 원인(그 폴더 권한이 왜 깨졌는지)은 안 고치고 넘어감 |
 | 학교 네트워크 | 아직 확인 전 (stack-inputs.md에도 미기록) | |
 | 개인 노트북 수 | 아직 확인 전 (stack-inputs.md에도 미기록) | |
+
+## 8. 2026-12-01 확인: pytest+Postgres 실행법, Vercel 배포 상태
+
+> 확인: 김가은. 오늘 할 일 "배포·테스트 환경 확인"(Vercel에서 판독 동작 여부, Postgres로 pytest 실행 방법 기록) 중 진행한 것
+
+**저장소 구조가 1~7절 작성 시점과 달라졌다.** 그때는 한 저장소 안 `backend/`·`frontend/` 폴더였지만, 지금은 분리된 저장소다(`chongchongchongchong`이 백엔드 저장소 자체, 화면은 `ddakjaego-frontend`). 아래 명령은 `cd backend`가 아니라 **백엔드 저장소 루트**에서 실행한 것이다.
+
+**pytest + Postgres 실행법 (실제로 돌려서 확인)**
+
+| 용도 | 명령 | 돌려 봤나 |
+| --- | --- | --- |
+| 테스트용 Postgres 띄우기 (기존 5432가 다른 작업으로 이미 쓰이고 있어 다른 포트 사용) | `docker run -d -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ddakjaego -p 5433:5432 postgres:16` | 돌려 봄 — 성공 |
+| 테스트 전용 DB 만들기 | `docker exec <컨테이너> psql -U postgres -c "CREATE DATABASE ddakjaego_test;"` | 돌려 봄 — 성공 (`conftest.py`가 개발용과 다른 DB를 요구함) |
+| 테스트 실행 | 저장소 루트에서 `source .venv/bin/activate` 후 `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/ddakjaego TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/ddakjaego_test JWT_SECRET=<아무 값> pytest -q` | 돌려 봄 — **169 passed, 4 xfailed, 26.63초**. 5절에 적힌 "7개 전부 skipped"는 그 뒤(이슈 #29·PR #30, 11/24)에 고쳐져 지금은 낡은 기록이다 |
+
+JWT_SECRET은 `feat/jwt-login`(PR #47, 11/24 병합)으로 새로 필요해진 환경변수다. 값은 테스트에서만 쓰는 임의 문자열이면 되고, 실제 배포 값은 여기 쓰지 않는다.
+
+**Vercel 배포 상태 — 판독(OCR+LLM) 테스트 이전에 DB 연결부터 막혀 있음**
+
+배포 주소 `https://chongchongchongchong.vercel.app` (프론트 `ddakjaego-frontend/next.config.js`의 rewrite 대상)에 읽기 전용으로 요청해 확인:
+
+| 요청 | 결과 | 의미 |
+| --- | --- | --- |
+| `GET /docs`, `GET /openapi.json` | 200 | 서버 자체·정적 응답은 동작 |
+| `GET /products` (헤더 없음) | 401 | DB 조회 전 인증 로직은 정상 |
+| `GET /products` (`X-User-Id: 1`, 실제 시드 사용자) | **500** | |
+| `GET /products` (`X-User-Id: 999`, 존재하지 않는 사용자) | **500** | 사용자 존재 여부와 무관하게 500 — DB를 조회하는 요청이면 전부 500 |
+| `POST /auth/login` (`store_user_id: 1`) | **500** | |
+
+→ **사용자 존재 여부와 무관하게 DB를 조회하는 모든 요청이 500이라, DB 연결 자체가 끊겼거나 Vercel 프로젝트의 `DATABASE_URL` 환경변수가 깨진 것으로 보인다.** 이 상태로는 판독(OCR+LLM)은커녕 상품·발주 조회도 안 된다. Vercel 대시보드 접근 권한이 없어 직접 고치지 못했다 — **다음 확인할 것으로 남김(담당 미정)**.
+
+이와 별개로 저장소에 `vercel.json`이 없어 서버리스 함수 실행 시간 제한을 늘리는 설정이 전혀 안 돼 있다(STACK.md "예상 어려움과 대응"에 적어 둔 위험이 그대로 남아 있음). DB 연결이 살아난 뒤에 실제 업로드로 판독 소요 시간을 재야 이 위험이 실제로 걸리는지 확인할 수 있다.
+
+**오늘 못 끝낸 것**
+- Vercel 프로젝트의 `DATABASE_URL` 환경변수·연결된 Postgres 호스팅 상태 확인 (대시보드 접근 필요, 담당 미정)
+- DB 연결이 살아난 뒤 실제 업로드로 판독(OCR+LLM) 소요 시간을 재서 Vercel 함수 실행 시간 제한에 걸리는지 확인
