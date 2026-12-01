@@ -38,12 +38,12 @@
 ## 최종 선택
 
 - 선택한 안: B안
-- 프론트엔드: React
+- 프론트엔드: React (Next.js 16 기반, `frontend/package.json` 기준: next ^16.4.6, react ^19.3.1, swr ^2.5.1)
 - 백엔드: FastAPI
 - DB: PostgreSQL
 - UI 도구: Figma
 - 테스트 방식: 로컬 `.venv` 가상환경에서 실행 (구체적 테스트 프레임워크는 미정)
-- 시연·배포 환경: Vercel
+- 시연·배포 환경: 프론트엔드·백엔드 모두 Vercel (백엔드 `chongchongchongchong.vercel.app`, 현재 상태는 아래 참고)
 
 ## 선택 이유 (팀 경험·기간·핵심 기능으로)
 1. Python(FastAPI)이 해외에서 널리 쓰여 참고할 자료와 레퍼런스가 많다
@@ -64,12 +64,21 @@
 | React ↔ FastAPI 사이 업로드 → 판독 비동기 처리 구조가 처음이다 (client-meeting-1 피드백 11) | 첫 데모 범위에서는 단순 폴링(polling) 방식으로 먼저 동작시키고, 필요하면 이후에 큐·웹소켓으로 바꾼다 |
 | 온디바이스 마스킹(직원 기기 안에서 거래처 담당자 정보 가리기)의 구현 방식이 아직 정해지지 않았다 (03-rules-states-llm.md 3-4) | 뼈대 단계에서는 서버 쪽에서 임시로 마스킹 처리하고, 실제 기기 내 구현 방식은 이후 비교해 정한다 |
 
-## 확인할 것
-| 확인할 내용 | 담당 | 언제 |
-| --- | --- | --- |
-| PostgreSQL 호스팅 방법(로컬 / 무료 클라우드)과 비용 한도 | 신은총 | 뼈대 세우기 전 |
-| FastAPI 비동기 업로드·판독 구조 채택 여부 (client-meeting-1 피드백 11) | 김지운 | 뼈대 세우기 전 |
-| Vercel에서 FastAPI(Python) 백엔드 배포가 실제로 되는지, 판독 작업 실행 시간 제한 | 신은총 | 뼈대 세우기 전 |
+## 현재 상태와 결정 (2026-12-01 정정)
+
+> 2026-12-01 앞서 쓴 "결정" 표는 백엔드 코드와 `backend/docs/api/`를 보지 않고 쓴 것이라 틀린 부분이 있었습니다. 아래는 코드·배포 설정으로 확인한 상태입니다.
+
+| 항목 | 현재 상태 (근거) | 남은 일 | 담당 |
+| --- | --- | --- | --- |
+| 백엔드 호스팅 | **이미 Vercel에 배포됨.** `frontend/next.config.js`가 `/api/*`를 `https://chongchongchongchong.vercel.app`으로 넘김 | 판독(OCR+LLM)이 Vercel 함수 시간 상한 안에 끝나는지 확인. 상한은 Hobby 300초, Pro 기본 300초·최대 800초 (Vercel 문서 확인) | 신은총 |
+| 로그인·사용자 식별 | 현재 구현은 `X-User-Id` 헤더 (`backend/app/routers/products.py`, `app/models/user.py`) | 실배포 전 로그인 방식 전환 여부 | 팀 (미정) |
+| 상태값 저장 형식 | 현재 API는 한국어 값 사용 (예: `GET /inspections?status=업로드 대기`, `backend/docs/api/US-03-04`) | 영문 코드 전환 여부 | 팀 (미정) |
+| 오류 응답 형식 | 필수값 빈칸은 `400 REQUIRED_FIELD_MISSING`(공통 형식), 그 밖의 검증 오류는 FastAPI 기본 `422` (`backend/app/main.py`) | 422까지 공통 형식으로 맞출지 | 개발자1 (미정) |
+| 판독 실행 방식 | `POST /inspections/{id}/document` 뒤 `판독 중` 상태, 화면이 폴링 (명세서 문서 기준). 실제 구현 방식은 코드 확인 필요 | 확인 후 기록 | 김지운 |
+| 테스트 | pytest, `backend/tests/`에 US-01·03·04·05·08 등 테스트 파일 있음 | 실행 명령과 DB 설정을 README에 기록 | 김지운 |
+| 명세 문서 위치 | `backend/docs/api/US-01~US-08` 명세 (각 파일 "[제안]" 표시 있음) | PM이 확정된 항목만 `docs/API.md`에 옮김 | PM |
+
+- 제품 쪽 임시 결정(R7·R8·재고 단위 등)은 `docs/interview/client-meeting-2.md` 4절에 있습니다.
 
 ## 의견이 갈렸다면
 > 갈린 의견과, 어떤 정보가 부족했는지를 씁니다. 중요한 불확실성이 남았다면 **임시 선택과 확인 조건**을 남깁니다.
