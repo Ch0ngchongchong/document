@@ -71,7 +71,7 @@
 | 항목 | 현재 상태 (근거) | 남은 일 | 담당 |
 | --- | --- | --- | --- |
 | 백엔드 호스팅 | **이미 Vercel에 배포됨.** `frontend/next.config.js`가 `/api/*`를 `https://chongchongchongchong.vercel.app`으로 넘김 | 판독(OCR+LLM)이 Vercel 함수 시간 상한 안에 끝나는지 확인. 상한은 Hobby 300초, Pro 기본 300초·최대 800초 (Vercel 문서 확인) | 신은총 |
-| 로그인·사용자 식별 | 현재 구현은 `X-User-Id` 헤더 (`backend/app/routers/products.py`, `app/models/user.py`) | 실배포 전 로그인 방식 전환 여부 | 팀 (미정) |
+| 로그인·사용자 식별 | JWT 로그인 추가됨 (`11d0eb9`, `feat/jwt-login`). `X-User-Id` 헤더도 그대로 남아 있음 | 헤더 방식을 언제 없앨지 결정 | 팀 (미정) |
 | 상태값 저장 형식 | 현재 API는 한국어 값 사용 (예: `GET /inspections?status=업로드 대기`, `backend/docs/api/US-03-04`) | 영문 코드 전환 여부 | 팀 (미정) |
 | 오류 응답 형식 | 필수값 빈칸은 `400 REQUIRED_FIELD_MISSING`(공통 형식), 그 밖의 검증 오류는 FastAPI 기본 `422` (`backend/app/main.py`) | 422까지 공통 형식으로 맞출지 | 개발자1 (미정) |
 | 판독 실행 방식 | `POST /inspections/{id}/document` 뒤 `판독 중` 상태, 화면이 폴링 (명세서 문서 기준). 실제 구현 방식은 코드 확인 필요 | 확인 후 기록 | 김지운 |
