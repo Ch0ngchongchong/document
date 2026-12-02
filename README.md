@@ -1,8 +1,125 @@
 # 딱 재고
 
-> 이 파일은 저장소의 첫 화면입니다. 처음 온 사람(교사, 클라이언트, 다른 팀)이 1분 안에 "누가 무엇을 만들고, 기록은 어디 있는지" 알 수 있게 **요약과 링크만** 둡니다.
-> 조사 내용은 아래 문서 지도의 각 파일에 씁니다. README에 조사 내용을 옮겨 적지 않습니다.
-> `>`로 시작하는 안내 문장은 내용을 채운 뒤 지워도 됩니다.
+카페 매장에서 **거래명세서 사진·PDF를 올리면 품목·수량·단가를 읽고, 발주 내용과 대조**해 다른 줄을 보여 주고, 직원이 확인·확정하면 재고에 반영하는 **입고 확인 서비스**입니다. 사장님은 발주를 작성·승인하고 예외 건을 승인합니다.
+
+이 저장소는 **문서 저장소**입니다. 조사, 요구사항(스토리·인수 조건), 결정 기록, 클라이언트 미팅 기록을 담습니다. **코드는 아래 "코드 저장소"의 별도 저장소에 있습니다.**
+
+## 처음 읽는 분을 위한 안내
+
+**한눈에 보기 (2026-12-02 기준)**
+
+- **사용자**: 매장 직원(명세서 올리기·대조·확정), 매장 사장님(발주 작성·승인, 예외 건 승인·반려)
+- **범위**: MVP 스토리 8개 (US-01~US-08), 기능 F-01~F-07. 포함·제외와 이유는 [mvp-scope.md](docs/decisions/mvp-scope.md)
+- **기간**: 8주, 첫 데모 3주차. 데모 흐름은 [user-flows.md](docs/requirements/user-flows.md)
+- **만들 것과 안 만들 것**: 인수 조건은 [backlog.md](docs/requirements/backlog.md), 제외 항목(POS 연동, 자동 발주 전송 등)은 [mvp-scope.md](docs/decisions/mvp-scope.md)
+
+**읽는 순서**
+
+| 순서 | 파일 | 여기서 알 수 있는 것 |
+| --- | --- | --- |
+| 1 | [docs/PRD.md](docs/PRD.md) | 무엇을, 왜 만드는지 (기능 F-01~F-07) |
+| 2 | [docs/requirements/user-flows.md](docs/requirements/user-flows.md) | 첫 데모에서 보여 줄 흐름 |
+| 3 | [docs/requirements/backlog.md](docs/requirements/backlog.md) | 스토리 8개와 인수 조건 (테스트의 입력) |
+| 4 | [docs/decisions/mvp-scope.md](docs/decisions/mvp-scope.md) | 포함·제외 항목과 제외한 이유 |
+| 5 | [docs/API.md](docs/API.md) | 화면과 서버가 주고받는 약속 |
+| 6 | [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | 데이터 구조와 상태값 |
+| 7 | [docs/domain/03-rules-states-llm.md](docs/domain/03-rules-states-llm.md) | 규칙 R1~R10, 상태 전이, LLM이 맡는 일 |
+| 8 | [docs/STACK.md](docs/STACK.md) | 기술 스택과 고른 이유, 안 고른 이유 |
+| 9 | [docs/decisions/scaffold-log.md](docs/decisions/scaffold-log.md) | 실제로 돌려 본 명령과 막힌 곳 |
+
+**용어**
+
+| 용어 | 뜻 |
+| --- | --- |
+| 거래명세서 | 공급처가 물건과 함께 주는 명세서. 품목·수량·단가가 적혀 있음 |
+| 발주 | 사장님이 공급처에 주문한 내용. 입고 때 명세서와 비교하는 기준 |
+| 판독 | 명세서 사진·PDF에서 글자를 읽어 표로 정리하는 일 (OCR + LLM) |
+| 입고 검수 건 | 명세서 한 장에 대한 확인 단위. 상태가 바뀌며 진행됨 |
+| 일반 건 / 예외 건 | 발주와 모두 같으면 일반 건(직원이 확정), 다르면 예외 건(사장님 승인) |
+| 인수 조건 | "이 문장이 맞으면 완성"이라고 정한 기준 문장 |
+
+**코드 저장소**
+
+| 영역 | 저장소 | 여기서 볼 것 |
+| --- | --- | --- |
+| 백엔드 (FastAPI, PostgreSQL) | [Ch0ngchongchong/chongchongchongchong](https://github.com/Ch0ngchongchong/chongchongchongchong) | `app/` 서버 코드, `tests/` 테스트, `docs/api/` 엔드포인트 명세 |
+| 프론트엔드 (Next.js) | [Ch0ngchongchong/frontend](https://github.com/Ch0ngchongchong/frontend) | `pages/`, `src/` 화면 코드, README의 실행 방법 |
+
+## 실행 방법
+
+> 아래 명령은 [scaffold-log.md](docs/decisions/scaffold-log.md) 3절(2026-11-03)과 8절(2026-12-01)에서 **실제로 돌려 본 것**입니다. 확인하지 않은 부분은 "확인 필요"로 표시합니다.
+
+**공통 준비**
+
+- Git, Python 3.12 이상 (백엔드 `pyproject.toml`의 `requires-python`), Node.js (버전 확인 필요)
+- Docker Desktop은 **Docker 방식으로 DB를 띄울 때만** 필요합니다.
+- 환경 변수는 **이름만** 씁니다. 값은 각자 `.env`에 넣고 커밋하지 않습니다.
+  - `DATABASE_URL`: 개발용 DB 주소. 형식 `postgresql+psycopg://사용자:비밀번호@localhost:포트/DB이름`
+  - `TEST_DATABASE_URL`: 테스트 전용 DB 주소. 개발용과 **다른 DB**여야 합니다 (`tests/conftest.py`)
+  - `JWT_SECRET`: 로그인 토큰 서명용 임의 문자열 (로그인 기능 이후 필요, 2026-11-24 기준)
+
+**1단계: DB 준비 (둘 중 하나 선택)**
+
+| 방식 | 언제 쓰나 | 상태 |
+| --- | --- | --- |
+| **로컬**: Mac에 Postgres 직접 설치 | Docker를 쓰지 않을 때 | 확인 필요. 설치 방법을 아직 돌려 보지 않았습니다 |
+| **Docker**: Postgres만 컨테이너로 실행 | 설치 없이 바로 쓸 때 | 확인됨 (2026-12-01) |
+
+Docker로 DB 띄우기 (`<비밀번호>`는 직접 정한 값으로 바꿉니다):
+
+```sh
+docker run -d -e POSTGRES_PASSWORD=<비밀번호> -e POSTGRES_DB=ddakjaego -p 5432:5432 postgres:16
+```
+
+- 5432 포트가 이미 쓰이면 `-p 5433:5432`로 바꾸고, `DATABASE_URL`의 포트도 5433으로 맞춥니다. (2026-12-01에 이렇게 했습니다)
+- 테스트용 DB는 한 번만 만듭니다. `<컨테이너ID>`는 `docker ps`로 확인합니다:
+
+```sh
+docker exec <컨테이너ID> psql -U postgres -c "CREATE DATABASE ddakjaego_test;"
+```
+
+- **앱 자체는 Docker로 실행하지 않습니다.** 저장소에 `Dockerfile`이 없어서, Docker는 DB만 담당합니다. 백엔드와 프론트는 Mac에서 직접 실행합니다.
+
+**2단계: 백엔드 실행 (로컬·Docker 공통, 백엔드 저장소 루트에서)**
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+DATABASE_URL=<DATABASE_URL> uvicorn app.main:app --reload
+```
+
+- 확인: 브라우저에서 `http://127.0.0.1:8000/docs`가 열리면 성공 (2026-11-03 확인)
+
+**3단계: 프론트 실행 (프론트 저장소 루트에서)**
+
+```sh
+npm install
+npm run dev
+```
+
+- 확인: `http://localhost:3000` (프론트 README 기준, 확인 필요)
+- `npm install`에서 `EACCES` 권한 오류가 나면 쓰기 가능한 다른 캐시 폴더를 지정합니다. 예: `npm install --cache ~/npm-cache-ddakjaego` (2026-11-03 확인)
+- **주의**: 프론트는 `/api` 요청을 배포 백엔드(`chongchongchongchong.vercel.app`)로 보냅니다. 로컬 백엔드에 연결하려면 프론트의 `next.config.js` rewrite 대상을 바꿔야 합니다 (확인 필요). 배포 백엔드는 2026-12-01 기준 DB 조회 요청이 모두 500으로 응답했습니다.
+
+**4단계: 테스트와 린트 (백엔드 저장소 루트에서)**
+
+```sh
+source .venv/bin/activate
+DATABASE_URL=<DATABASE_URL> TEST_DATABASE_URL=<TEST_DATABASE_URL> JWT_SECRET=<임의 값> pytest -q
+```
+
+- 결과 (2026-12-01): **169 passed, 4 xfailed**
+- 백엔드 린트 `ruff check .`은 **오류 6개**로 실패합니다 (한글 테스트 함수 이름과 N802 규칙 충돌, 2026-11-03 확인). 해결 방법은 팀이 정하지 않았습니다.
+- 프론트 `npm run lint`와 `npm run build`는 통과했습니다 (2026-11-03 확인).
+
+**문제 해결**
+
+| 증상 | 해결 |
+| --- | --- |
+| `npm install`에서 `EACCES` | `--cache`로 다른 폴더 지정 (위 3단계) |
+| Docker 실행 시 포트 충돌 | `-p 5433:5432`로 바꾸고 URL 포트도 맞춤 |
+| 프론트 화면에서 데이터가 안 나옴 | 배포 백엔드 상태 확인, 또는 로컬 백엔드 연결로 바꿈 |
 
 ## 팀
 
@@ -58,7 +175,6 @@
 | 3-1 | [docs/decisions/first-feature.md](docs/decisions/first-feature.md) | 우리가 고른 첫 기능과 범위, 실행 확인 | ☐ |
 | 3-1 | [docs/API.md](docs/API.md) | 화면·서버가 주고받는 약속 (기능 1항목) | ☐ |
 | 3-1 | [.claude/agents/](.claude/agents/) | prd-reviewer | ☐ |
-이
 
 > 단계가 끝나면 상태 칸을 ☑로 바꾸고 PR로 올립니다.
 
