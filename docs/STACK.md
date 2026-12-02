@@ -76,6 +76,7 @@
 | 오류 응답 형식 | 필수값 빈칸은 `400 REQUIRED_FIELD_MISSING`(공통 형식), 그 밖의 검증 오류는 FastAPI 기본 `422` (`backend/app/main.py`) | 422까지 공통 형식으로 맞출지 | 개발자1 (미정) |
 | 판독 실행 방식 | `POST /inspections/{id}/document` 뒤 `판독 중` 상태, 화면이 폴링 (명세서 문서 기준). 실제 구현 방식은 코드 확인 필요 | 확인 후 기록 | 김지운 |
 | 테스트 | pytest, `backend/tests/`에 US-01·03·04·05·08 등 테스트 파일 있음 | 실행 명령과 DB 설정을 README에 기록 | 김지운 |
+| OCR 엔진 | **2026-12-02 결정: 서버의 Tesseract(한국어·영어) + PDF는 Poppler.** 백엔드 `OCR_ENGINE` 기본값을 `demo`(가상 명세서)에서 `local`로 바꿈 (`backend/app/services/ocr.py`). 이유: ① 원본 사진을 외부로 보내지 않아 '가린 글자만 LLM에 보낸다'는 설계를 지킨다 ② 사용료·API 키가 없다 ③ 비교 실험(이슈 #31·#33)을 이 엔진으로 했다 | Vercel에는 Tesseract를 설치할 수 없어 사진·PDF 판독이 실패함 → 백엔드 `Dockerfile` 이미지를 컨테이너 호스팅(Railway·Render 등)에 올릴지, Vercel에서는 `OCR_ENGINE=demo`로 데모만 돌릴지 정하기. 실제 사진 정확도가 목표에 못 미치면 클라우드 OCR(예: CLOVA OCR)을 다시 검토 (원본이 외부로 나가므로 가리기 설계도 다시 정해야 함) | 신은총(호스팅), 팀 |
 | 명세 문서 위치 | `backend/docs/api/US-01~US-08` 명세 (각 파일 "[제안]" 표시 있음) | PM이 확정된 항목만 `docs/API.md`에 옮김 | PM |
 
 - 제품 쪽 임시 결정(R7·R8·재고 단위 등)은 `docs/interview/client-meeting-2.md` 4절에 있습니다.
