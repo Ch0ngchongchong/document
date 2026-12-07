@@ -178,6 +178,10 @@ DATABASE_URL=<DATABASE_URL> TEST_DATABASE_URL=<TEST_DATABASE_URL> JWT_SECRET=<�
 
 > 단계가 끝나면 상태 칸을 ☑로 바꾸고 PR로 올립니다.
 
+## 발표 자료
+- [시연 영상](https://github.com/Ch0ngchongchong/document/releases/download/v1.0/demo.mp4) — 아직 릴리즈를 안 만들어서 깨진 링크임, 영상 올린 뒤 실제 릴리즈 주소로 바꿀 것
+- [슬라이드](docs/demo/presentation.pdf)
+
 ## 작업 규칙
 
 - 첫 커밋 이후에는 main에 바로 커밋하지 않습니다. 모든 변경은 브랜치를 만들고 PR로 올린 뒤, 팀원 1명 이상이 승인하면 병합합니다.
