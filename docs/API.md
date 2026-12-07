@@ -10,7 +10,7 @@
 > 5. 모르는 것은 `미정`으로 씁니다. 임의로 정하지 않습니다.
 > 6. `>`로 시작하는 안내 문장은 지워도 됩니다.
 
-- 최종 수정일: 2026-11-03
+- 최종 수정일: 2026-12-07 (항목 9 거래처 추가)
 - 근거: `backlog.md`, `DATA-MODEL.md`, `../document/docs/decisions/first-feature.md`. 2026-11-03에 실제 서버·화면 코드와 대조해 확인함 (`docs/decisions/scaffold-log.md`)
 
 ## 공통 규칙
@@ -87,6 +87,21 @@ POST /products
 | 바뀌는 상태 | 없음 (조회만) |
 | 관련 인수 조건 | backlog US-08 (정상) "저장하면 상품 목록에 추가되고" / (권한) 다른 매장 사용자는 이 매장의 상품 목록을 볼 수 없다 |
 | 화면이 쓰는 곳 | 상품 목록·등록 (사장님) — 목록 표시 |
+
+## 항목 9: 거래처 등록·조회·수정·삭제 (기능 ID: F-09 / 스토리: US-09)
+
+> 2026-12-07 추가. 인수 조건이 아직 PM 작성 전이라, 아래는 실제 구현(`app/routers/suppliers.py`)과 테스트(`tests/test_suppliers.py`)를 직접 읽고 맞춰 적었다. 필드는 다른 항목과 달리 camelCase로 주고받는다(프론트 계약).
+
+| 항목 | 내용 |
+| --- | --- |
+| 요청 (경로·방식) | `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/{id}`, `DELETE /suppliers/{id}` |
+| 입력 | `name`(필수), `category`, `deliveryDays`, `orderCutoff`, `since`(모두 선택, camelCase). `PATCH`는 보낸 필드만 바꾼다. 빈 문자열("")로 보낸 선택 필드는 null로 저장된다. `store_id`는 입력으로 받지 않고 로그인한 사용자의 매장으로 정한다 |
+| 출력 (성공) | `GET`은 이 매장 거래처 배열(`id`·`name`·`category`·`deliveryDays`·`orderCutoff`·`since`), `POST`·`PATCH`는 저장된 거래처 1건, `DELETE`는 본문 없이 `204` |
+| 실패 응답 | ① `name`이 비어 있거나 공백만 있음 — `REQUIRED_FIELD_MISSING`, `400` ② `since`에 날짜가 아닌 값 — FastAPI 기본 검증 오류 `422` ③ 없는 거래처를 수정·삭제 — `SUPPLIER_NOT_FOUND`, `404` (다른 매장 거래처도 같은 거래처 없음 취급) ④ 사장님이 아닌 사용자가 등록·수정·삭제 시도 — `FORBIDDEN_ROLE`, `403` (모두 `tests/test_suppliers.py`로 직접 확인) |
+| 권한 (누가 못 하나) | 조회(`GET`)는 매장 사용자 누구나. 등록·수정·삭제는 사장님만 — 직원이 시도하면 `403 FORBIDDEN_ROLE`. 다른 매장 거래처는 조회·수정·삭제 모두 안 됨 |
+| 바뀌는 상태 | 없음 (기준 데이터, 상태 전이 없음) |
+| 관련 인수 조건 | `docs/requirements/backlog.md` US-09 참고(아직 PM 작성 전 — 참고용 메모만 있음) |
+| 화면이 쓰는 곳 | 거래처 목록·상세 (`frontend/src/pages/SupplierList.tsx`·`SupplierPage.tsx`) |
 
 ## 항목 2~8: 나머지 스토리 (US-01~US-08) — 실제 명세는 백엔드 레포
 
