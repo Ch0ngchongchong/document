@@ -90,7 +90,7 @@ POST /products
 
 ## 항목 9: 거래처 등록·조회·수정·삭제 (기능 ID: F-09 / 스토리: US-09)
 
-> 2026-12-07 추가. 인수 조건이 아직 PM 작성 전이라, 아래는 실제 구현(`app/routers/suppliers.py`)과 테스트(`tests/test_suppliers.py`)를 직접 읽고 맞춰 적었다. 필드는 다른 항목과 달리 camelCase로 주고받는다(프론트 계약).
+> 2026-12-07 추가. 경로·입출력은 실제 구현(`app/routers/suppliers.py`)과 테스트(`tests/test_suppliers.py`)를 직접 읽고 맞춰 적었다. 인수 조건은 같은 날 PM이 `backlog.md` US-09에 작성 완료함. 필드는 다른 항목과 달리 camelCase로 주고받는다(프론트 계약).
 
 | 항목 | 내용 |
 | --- | --- |
@@ -100,7 +100,7 @@ POST /products
 | 실패 응답 | ① `name`이 비어 있거나 공백만 있음 — `REQUIRED_FIELD_MISSING`, `400` ② `since`에 날짜가 아닌 값 — FastAPI 기본 검증 오류 `422` ③ 없는 거래처를 수정·삭제 — `SUPPLIER_NOT_FOUND`, `404` (다른 매장 거래처도 같은 거래처 없음 취급) ④ 사장님이 아닌 사용자가 등록·수정·삭제 시도 — `FORBIDDEN_ROLE`, `403` (모두 `tests/test_suppliers.py`로 직접 확인) |
 | 권한 (누가 못 하나) | 조회(`GET`)는 매장 사용자 누구나. 등록·수정·삭제는 사장님만 — 직원이 시도하면 `403 FORBIDDEN_ROLE`. 다른 매장 거래처는 조회·수정·삭제 모두 안 됨 |
 | 바뀌는 상태 | 없음 (기준 데이터, 상태 전이 없음) |
-| 관련 인수 조건 | `docs/requirements/backlog.md` US-09 참고(아직 PM 작성 전 — 참고용 메모만 있음) |
+| 관련 인수 조건 | `docs/requirements/backlog.md` US-09 참고 |
 | 화면이 쓰는 곳 | 거래처 목록·상세 (`frontend/src/pages/SupplierList.tsx`·`SupplierPage.tsx`) |
 
 ## 항목 2~8: 나머지 스토리 (US-01~US-08) — 실제 명세는 백엔드 레포
