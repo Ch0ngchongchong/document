@@ -90,13 +90,14 @@ POST /products
 
 ## 항목 9: 거래처 등록·조회·수정·삭제 (기능 ID: F-09 / 스토리: US-09)
 
-> 2026-12-07 추가. 경로·입출력은 실제 구현(`app/routers/suppliers.py`)과 테스트(`tests/test_suppliers.py`)를 직접 읽고 맞춰 적었다. 인수 조건은 같은 날 PM이 `backlog.md` US-09에 작성 완료함. 필드는 다른 항목과 달리 camelCase로 주고받는다(프론트 계약).
+> 2026-12-07 추가, 2026-12-08 정정. 경로·입출력은 실제 구현(`app/routers/suppliers.py`)과 테스트(`tests/test_suppliers.py`)를 직접 읽고 맞춰 적었다. 인수 조건은 같은 날 PM이 `backlog.md` US-09에 작성 완료함. 필드는 다른 항목과 달리 camelCase로 주고받는다(프론트 계약).
+> **2026-12-08 PM 결정**: `deliveryDays`·`orderCutoff`가 자유 문자열이라 형식이 안 정해졌던 것을, 배송 요일은 "요일 여러 개 선택", 주문 마감은 "요일+시각"으로 구조화하기로 함. 아래 입력·출력은 **[제안]**이며, 실제 구현은 진수화(백엔드 모델·스키마·마이그레이션)·권기범(프론트 요일 체크박스·시간 선택기)에게 이슈로 넘겼다(chongchongchongchong#65). 지금 배포된 서버는 아직 이전 문자열 필드(`deliveryDays`·`orderCutoff`)로 동작한다.
 
 | 항목 | 내용 |
 | --- | --- |
 | 요청 (경로·방식) | `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/{id}`, `DELETE /suppliers/{id}` |
-| 입력 | `name`(필수), `category`, `deliveryDays`, `orderCutoff`, `since`(모두 선택, camelCase). `PATCH`는 보낸 필드만 바꾼다. 빈 문자열("")로 보낸 선택 필드는 null로 저장된다. `store_id`는 입력으로 받지 않고 로그인한 사용자의 매장으로 정한다 |
-| 출력 (성공) | `GET`은 이 매장 거래처 배열(`id`·`name`·`category`·`deliveryDays`·`orderCutoff`·`since`), `POST`·`PATCH`는 저장된 거래처 1건, `DELETE`는 본문 없이 `204` |
+| 입력 | `name`(필수), `category`, `deliveryWeekdays`(정수 배열, ISO 요일 1=월~7=일, 예 `[1,3,5]`), `orderCutoffWeekday`(정수, ISO 요일), `orderCutoffTime`(문자열 `"HH:MM"`), `since`(모두 선택, camelCase) **[제안, 구현 전]**. `PATCH`는 보낸 필드만 바꾼다. `store_id`는 입력으로 받지 않고 로그인한 사용자의 매장으로 정한다 |
+| 출력 (성공) | `GET`은 이 매장 거래처 배열(`id`·`name`·`category`·`deliveryWeekdays`·`orderCutoffWeekday`·`orderCutoffTime`·`since`), `POST`·`PATCH`는 저장된 거래처 1건, `DELETE`는 본문 없이 `204` **[제안, 구현 전]** |
 | 실패 응답 | ① `name`이 비어 있거나 공백만 있음 — `REQUIRED_FIELD_MISSING`, `400` ② `since`에 날짜가 아닌 값 — FastAPI 기본 검증 오류 `422` ③ 없는 거래처를 수정·삭제 — `SUPPLIER_NOT_FOUND`, `404` (다른 매장 거래처도 같은 거래처 없음 취급) ④ 사장님이 아닌 사용자가 등록·수정·삭제 시도 — `FORBIDDEN_ROLE`, `403` (모두 `tests/test_suppliers.py`로 직접 확인) |
 | 권한 (누가 못 하나) | 조회(`GET`)는 매장 사용자 누구나. 등록·수정·삭제는 사장님만 — 직원이 시도하면 `403 FORBIDDEN_ROLE`. 다른 매장 거래처는 조회·수정·삭제 모두 안 됨 |
 | 바뀌는 상태 | 없음 (기준 데이터, 상태 전이 없음) |
