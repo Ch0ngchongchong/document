@@ -93,7 +93,7 @@
 | 판독 로그 | inspection_id, input_tokens, output_tokens, cost, elapsed_time | 업로드부터 `직원 확인 대기`까지 걸린 시간 (US-03, 03 3-4 측정과 기록) |
 | 변경 이력 | inspection_id, changed_by, changed_at, old_value, new_value | 판독 원본값·직원 수정값·검수 결과·사장 승인·반려(사유)·최종 재고 반영 수량. 수정·삭제 불가 (US-07) |
 | 재고 | store_id, product_id, quantity | 기준 단위 수량. 직원 확정(일반 건) 또는 사장 승인(예외 건) 뒤에만 바뀐다 (R3) |
-| 거래처 | store_id, name, category, delivery_days, order_cutoff, since | 이름은 필수, 나머지는 선택. 발주 건의 `supplier`(문자열)와는 아직 연결돼 있지 않다 (US-09) |
+| 거래처 | store_id, name, category, delivery_weekdays, order_cutoff_weekday, order_cutoff_time, since | 이름은 필수, 나머지는 선택. 배송 요일·주문 마감은 2026-12-08부터 자유 문자열이 아니라 요일(ISO 1~7)·시각으로 구조화. 발주 건의 `supplier`(문자열)와는 아직 연결돼 있지 않다 (US-09) |
 
 ## 7. 상태와 LLM의 역할
 > 가져올 곳: `03-rules-states-llm.md`. **사람이 확인하기 전에는 상태가 바뀌지 않는다**와 **LLM에 보내지 않을 정보**를 그대로 옮깁니다.
