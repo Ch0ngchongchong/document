@@ -81,3 +81,11 @@
 | 2026-11-24 | 권기범 | PR #38 뒤 비교 스크립트 | `main`의 `structurer.py`가 PR #28에서 바뀌어(`DraftDocument` 없어짐) 스크립트가 오류 날 것이라고 코드만 읽고 말했다 (실행은 권한 거부) | 스크립트를 새 구조에 맞춘 뒤 실행해 동작 확인. psm 3·4·6·11을 비교해 PR #38 기본값 4가 가장 나음(금액 10/17) | 채택 | 실행하지 않은 판단이라 고친 뒤 직접 돌려 확인했다 |
 | 2026-11-24 | 권기범 | LLM 합계 0/5 | PR #38 뒤 LLM 합계 0/5는 스크립트가 아니라 `OpenAIStructurer`가 `total_amount`를 비워 두기 때문이라고 [추정]했다 | 같은 스크립트로 규칙 방식은 합계를 읽음. 초안 JSON(`--out`)은 아직 보지 않아 원인은 확인 못 함 | 보류 | 이슈 #39로 넘기고 원인 확인 전까지 추정으로 둔다 |
 | 2026-11-24 | 권기범 | PR #34 올리기 | PR 설명에 "결과는 README에 기록"이라고 쓰고 PR을 올렸다 | README 수정이 실패한 채 올라간 것을 Claude가 알아차리고 커밋 `1473d72`로 추가했다 | 보류 (AI 실수) | PR 설명과 실제 파일이 달랐다. 올린 뒤 `git log`·diff로 다시 확인해야 한다 |
+
+## 합계·마스킹 재검증과 비교표 정리 (2026-12-07, 신은총)
+
+| 날짜 | 쓴 사람 | 어디서 | AI가 말한 것 | 확인 결과 | 채택/보류 | 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | 신은총 | 합계 누락 #39 (Codex) | 모델이 읽은 합계를 `uncertain_fields`에도 넣어 서버가 비웠고, 프롬프트 수정 후 합계가 회복됐다고 설명했다. | PR의 수정 전 응답 기록에서 HTML 표본 5장 모두 합계 값과 불확실 표시가 함께 있었다. 수정 후 실제 호출에서 HTML 5/5(3회), OCR 4/5(2회)였다. 로컬 OCR 출력에서도 01번 합계의 오인식을 확인했다. [백엔드 PR #64](https://github.com/Ch0ngchongchong/chongchongchongchong/pull/64) | 채택 | 응답 기록으로 서버가 합계를 비운 원인을 확인했고, OCR 입력 오류로 남은 한 건도 확인했다. |
+| 2026-12-07 | 신은총 | 마스킹 #40·#41 (Codex) | PR #58로 담당자 이름이 가려지고, OCR이 가운뎃점을 `ㆍ`로 인식한 경우의 날짜 보존은 PR #62에서 해결됐다고 설명했다. | 최신 `main`에서 04·05번의 HTML·OCR 출력을 재생성했다. 날짜는 남았고 담당자 이름·연락처·사업자번호는 제거됐다. [백엔드 PR #58](https://github.com/Ch0ngchongchong/chongchongchongchong/pull/58) · [백엔드 PR #62](https://github.com/Ch0ngchongchong/chongchongchongchong/pull/62) | 채택 | 이슈가 보고된 표본의 실제 OCR 결과까지 재현했다. |
+| 2026-12-07 | 신은총 | 비교 실험 #33·#36 (Codex) | 규칙 방식은 최신 코드에서 재실행하고, OpenAI의 기존 호출 기록은 회차를 표시해 비교표에 넣자고 했다. | 명세서 5장으로 `rule`·`rule-table`의 HTML·OCR 네 조합을 실행했다. `rule-table`의 금액은 HTML 17/17, OCR 10/17이었다. OpenAI는 로컬 키가 없어 팀이 기록한 실행 결과를 인용했다. [백엔드 PR #63](https://github.com/Ch0ngchongchong/chongchongchongchong/pull/63) · [백엔드 PR #64](https://github.com/Ch0ngchongchong/chongchongchongchong/pull/64) | 채택 | 실행 환경과 회차를 표에 남겨 직접 재현 결과와 팀의 실험 기록을 구분할 수 있다. |
