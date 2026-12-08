@@ -6,7 +6,7 @@
 > 질문은 `demo-reviewer` 지시문(`.claude/agents/demo-reviewer.md`, 이슈 #196)으로 만들었고 받은 그대로 옮겼다. 다만 근거 칸의 임시 작업 폴더 경로는 저장소 기준 경로로 바꿨다. 저장소는 셋이다. 문서는 `document`, 백엔드는 `chongchongchongchong`, 프론트는 `frontend`.
 > 근거 칸의 줄 번호·커밋은 질문을 만든 에이전트가 적은 것이라 사람이 아직 다시 확인하지 않았다. 답을 쓰면서 파일을 열 때 같이 확인한다.
 > '질문 근거'는 질문이 어디서 나왔는지, '근거'는 **내가 답할 때 본 파일·화면**이다.
-> 팀 질문 ①은 `docs/demo/`(main)와 아직 병합되지 않은 `origin/docs/189-demo-presentation-outline-scenario`의 `demo-scenario.md`·`final-presentation.md`를 근거로 했다. `docs/RUNBOOK.md`는 아직 없어서 ③은 STACK.md·mvp-scope.md·scaffold-log.md·backlog '미확정'으로 대신했다.
+> 팀 질문 ①은 `docs/demo/`(main)와 아직 병합되지 않은 `origin/docs/189-demo-presentation-outline-scenario`의 `demo-scenario.md`·`final-presentation.md`를 근거로 했다. ③은 처음에 RUNBOOK 없이 만들었다가, `docs/RUNBOOK.md`가 main에 생긴 뒤 RUNBOOK '알려진 제한사항' 기준으로 다시 받아 11~13번을 바꿨다 (이슈 #202).
 
 ## 1. 팀 질문
 
@@ -30,15 +30,32 @@
 | 9 | US-07의 "기록된 이력은 누구도 수정·삭제할 수 없다"를 검증하는 DB 테스트는 실제로 행을 고치고 지운 뒤 `assert before`만 확인합니다. 주석에도 "ORM 레벨 불변성 제약이 없다 — 팀 확인 필요"라고 적혀 있습니다. API에 엔드포인트가 없다는 것(404/405 확인)만으로 이 인수 조건을 충족했다고 볼 수 있는 이유는 무엇인가요? | 백엔드 `tests/test_us07_history.py` 189~210행 (DB 수정·삭제 후 `assert before`), 213~220행 (`status_code in (404, 405)`) | | | |
 | 10 | US-03에는 "암호화되지 않은 연결로 올리면 거절" 조건이 있고, US-01·US-06에는 사장님 화면 기준(18px·56px·48px) 조건이 있습니다. 그런데 tests/에서 https·암호화를 확인하는 테스트는 찾지 못했고, 프론트엔드에는 테스트 파일도 package.json의 test 스크립트도 없습니다. 백엔드 테스트 주석이 "화면 테스트 범위"로 넘긴 이 조건들은 지금 누가, 어떤 방법으로 확인하나요? | `docs/requirements/backlog.md` 95·147·245행, 백엔드 `tests/test_us01_us02_orders.py` 11행, `test_us06_exceptions.py` 10행, 프론트 `package.json` (scripts에 test 없음) | | | |
 
-### ③ 못 한 것
+### ③ 못 한 것 (`docs/RUNBOOK.md` '알려진 제한사항' 기준, 2026-12-08 교체)
 
 | # | 질문 | 질문 근거 | 우리 답 (2~3문장) | 근거 | 자신 있나 |
 | --- | --- | --- | --- | --- | --- |
-| 11 | 3장에서는 "OCR이 읽고 LLM이 정리"한다고 하고 10장에서는 배포를 Vercel로 소개했습니다. 그런데 코드는 Vercel에서 OCR_ENGINE이 없으면 사진·PDF를 읽지 않고 가상 명세서를 돌려줍니다. 시연 화면에 나온 판독 결과가 실제로 읽은 것인지, 고정된 가상 텍스트인지 청중은 무엇을 보고 구분할 수 있습니까? | 백엔드 `app/services/ocr.py` 15–19행(주석), 83–88행(`if os.environ.get("VERCEL"): return "demo"`) / `docs/STACK.md` 79행 / 발표 PDF 3장·10장 / 미병합 `demo-scenario.md` '사전 준비' | | | |
-| 12 | 9장에서는 담당자 이름·연락처·원본 사진을 "온디바이스 마스킹"으로 지킨다고 했습니다. 그런데 masking.py에는 "가리는 곳은 우리 서버"라고 적혀 있고, 원본 사진도 서버로 간다고 되어 있습니다. 발표한 개인정보 보호 범위와 실제 데이터 흐름의 차이를 고객에게 어떻게 설명할 계획입니까? 실제 사진 정확도가 낮아 클라우드 OCR로 바꾸면 이 경계는 어떻게 달라집니까? | 발표 PDF 9장('하지 않는 일' 3번째 줄) / 백엔드 `app/services/masking.py` 1–9행 / `docs/decisions/mvp-scope.md` 67행 / `docs/STACK.md` 79행 | | | |
-| 13 | 15장의 '못 한 것'은 4개입니다. 미병합 final-presentation.md의 '최신 상태와 다른 점'은 그중 로그인과 DB 항목이 이미 해결됐다고 하면서 "문서로 공식 기록하진 않기로 함"이라고 적었습니다. 한편 STACK.md에는 X-User-Id 식별, Vercel 판독 시간 상한, 422 오류 형식 같은 미정 항목이 남아 있습니다. RUNBOOK이 없는 지금, 공식 '알려진 제한사항' 목록은 어느 문서입니까? 15장의 4개는 어떤 기준으로 골랐습니까? | 발표 PDF 15장 / 미병합 `final-presentation.md` '최신 상태와 다른 점' 표 / `docs/STACK.md` 71–80행 / `docs/decisions/scaffold-log.md` 130–136행 / RUNBOOK 없음, 백엔드 저장소 루트에 README 없음 | | | |
+| 11 | RUNBOOK이 시연 설정으로 안내하는 `OCR_ENGINE=demo STRUCTURER=rule`에서는, 시연 시나리오가 보여 주겠다는 'LLM 품목 후보 최대 3개와 이유', '`uncertain_fields` 확인 필요 강조', 'F-07 LLM 비용·처리 시간'이 화면에 각각 무엇으로 나타납니까? 사전 준비한 `ocr_llm_compare` 명세서 사진을 올렸을 때 청중이 보는 결과가 그 사진에서 나온 것이 아니라는 사실은 어디서 드러납니까? | `docs/RUNBOOK.md` '처음 받아서 실행하기' 32행, '알려진 제한사항' 98행 / 백엔드 `app/services/ocr.py` 15~19행·73~79행 / 미병합 `demo-scenario.md` '사전 준비' 8행, '1. 핵심 흐름' 17행, '3. 보조 기능' 33행 / 발표 PDF 3장, 8~9장 | | | |
+| 12 | RUNBOOK에 따르면 백엔드는 시작할 때 없는 테이블만 만들고, 기존 테이블의 열 변경은 따로 반영해야 합니다. 배포 서버가 이미 쓰고 있는 DB에서 모델의 열이 바뀌면 그 뒤 API 요청은 어떻게 실패합니까? 슬라이드 15의 '배포 서버(Vercel) DB 연결 끊김'과 이 스키마 불일치를 무엇으로 구분했으며, 12/7에 '401이 나오니 복구된 것으로 보인다'고 한 판단은 이 경우까지 설명합니까? | `docs/RUNBOOK.md` '알려진 제한사항' 100행 / 백엔드 `app/main.py` 32~33행(`create_all()`) / 발표 PDF 15장 '못 한 것 01' / 미병합 `final-presentation.md` '최신 상태와 다른 점' 32행 | | | |
+| 13 | 발표 보충 문서는 프론트 로그인이 '비밀번호+JWT로 전환 완료'라고 합니다. 그런데 RUNBOOK은 UI 로그인이 시드 계정을 고르는 방식이고, 비밀번호는 최초 등록 API로만 정하며 재설정 화면이 없다고 적고 있습니다. 실제 매장에서 직원이 비밀번호를 잊거나 바뀌면 그 사람은 어떤 경로로 다시 들어옵니까? 계정이 사장님(1)·직원(2) 두 개로 고정된 이 화면은 매장이 둘 이상이거나 직원이 여럿일 때 어떻게 동작합니까? | `docs/RUNBOOK.md` '알려진 제한사항' 99행, '자주 나는 문제' 83행, '시드 데이터 넣기' 70행 / 프론트 `src/session.ts` 17~28행 / 미병합 `final-presentation.md` 31행 / 발표 PDF 15장 '못 한 것 04' | | | |
 
-**발표 자료에 없는 제한사항** (③에서 함께 나온 것. 6단계 분류할 때 참고)
+**RUNBOOK 제한사항 중 발표 자료에 없는 것** (6단계 분류할 때 참고)
+
+- 사진·PDF가 시드에 맞춘 가상 명세서로 바뀜(`OCR_ENGINE=demo`): RUNBOOK 98행 / 찾아본 곳: 발표 PDF 3·8·9·10·15장, `final-presentation.md`, `demo-scenario.md`
+- 실제 OCR+LLM 시연에는 Tesseract·Poppler, `STRUCTURER=openai`, `OPENAI_API_KEY`가 필요함: RUNBOOK 98행 / 찾아본 곳: 발표 PDF 10장, `demo-scenario.md` '사전 준비'
+- 기본 규칙 방식(`rule`)은 시드의 한 줄 품목 형식만 읽음: RUNBOOK 98행 / 찾아본 곳: 발표 PDF 8장, `demo-scenario.md` 8행
+- UI 로그인이 시드 계정 선택 방식: RUNBOOK 99행 / 찾아본 곳: 발표 PDF 15장('못 한 것'으로만 적음), `final-presentation.md` 31행('전환 완료'로 적음)
+- 비밀번호 재설정 화면 없음, 최초 등록은 API로만: RUNBOOK 99행 / 찾아본 곳: 발표 PDF 전체, `demo-scenario.md`
+- 업로드 파일 한도 10MB: RUNBOOK 99행 / 찾아본 곳: 발표 PDF 전체, `demo-scenario.md`
+- 없는 테이블만 자동 생성하고 열 변경은 따로 반영해야 함: RUNBOOK 100행 / 찾아본 곳: 발표 PDF 10·15장, `final-presentation.md` 32행
+
+**발표에서 '된다'고 했는데 RUNBOOK에는 제한으로 적힌 것** (시연 리허설에서 먼저 확인)
+
+- 판독 흐름: 발표 PDF 3장 "OCR이 읽고 LLM이 정리", 9장 "공통 JSON으로 정리" ↔ RUNBOOK 32·98행 (demo·rule에서는 사진을 읽지 않고, 규칙은 시드 한 줄 형식만 읽음). 코드는 Vercel에서 demo로 고정 (`ocr.py` 17~19행)
+- 프론트 로그인: `final-presentation.md` 31행 "비밀번호+JWT 로그인으로 이미 전환 완료" ↔ RUNBOOK 99행 "시드 계정 선택 방식, 재설정 화면 없음"
+- LLM 관련 화면: `demo-scenario.md` 17행(품목 후보·이유·`uncertain_fields`), 33행(F-07 LLM 비용·처리 시간) ↔ RUNBOOK 32·98행 (안내 설정 `STRUCTURER=rule`이라 LLM을 부르지 않음)
+- 예외 건 시연: `demo-scenario.md` 24행(발주보다 많은 수량의 명세서), 41행(미리 판독된 검수 건 추가), 7행(상품 2~3개·거래처 몇 곳) ↔ RUNBOOK 69행(시드는 상품 1개·발주 1건·검수 1건), 98행(사진은 항상 발주와 같은 10개짜리 가상 명세서로 바뀜, `ocr.py` 62~71행), 87행(다시 보여 주려면 시드를 다시 넣고 비밀번호도 다시 등록)
+
+**그 밖에 문서에서 찾은 제한사항** (RUNBOOK이 생기기 전에 STACK.md·mvp-scope.md·scaffold-log.md로 찾은 것. 참고)
 
 - Vercel 배포에서는 OCR이 데모(가상 명세서)로 강제되고, 실제 판독용 컨테이너 호스팅은 정해지지 않음: 백엔드 `app/services/ocr.py` 83–88행, `docs/STACK.md` 79행
 - 판독(OCR+LLM)이 Vercel 함수 시간 상한 안에 끝나는지 확인하지 않았고 `vercel.json`도 없음: `docs/STACK.md` 73행, `docs/decisions/scaffold-log.md` 132·136행
@@ -56,7 +73,6 @@
 - backlog 미확정 32개. 발표는 '인수 조건 70개·스토리 8개'인데 backlog 집계는 79개·9개: `docs/requirements/backlog.md` 24–36행, 발표 PDF 11장
 - DATA-MODEL.md·API.md의 필수값 '미정'이 실제 구현(`product_code`만 필수)과 다름: `scaffold-log.md` 30·88행
 - 백엔드 명세(`docs/api/US-*`)에 "[제안]" 표시가 남아 있고 확정본은 옮기지 않음: `docs/STACK.md` 80행
-- 실행 명령·DB 설정 README와 RUNBOOK이 없음: `docs/STACK.md` 78행, 백엔드 저장소 루트에 README 없음
 - 시연 영상 링크가 비어 있음(릴리즈를 만들지 않음): `docs/demo/README.md`
 
 ## 2. 개인 질문
